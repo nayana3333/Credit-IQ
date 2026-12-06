@@ -1,12 +1,12 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import '@fontsource-variable/inter';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-sans: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --ci-bg: #fffdf9;
   --ci-surface: #ffffff;
   --ci-text: #111111;
@@ -204,3 +204,227 @@ input[type="checkbox"] {
 
 
 
+
+/* ---- app shell -------------------------------------------------------------------- */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--ci-bg);
+}
+
+.app-main {
+  flex: 1;
+  margin-left: 220px;
+  padding: 24px 28px;
+  min-width: 0;
+  max-width: 1280px;
+  outline: none;
+}
+
+.app-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  width: 220px;
+  height: 100vh;
+  overflow: hidden;
+  background: #ffffff;
+  border-right: 1px solid var(--ci-border);
+}
+
+.app-brand {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid #f7f5f0;
+}
+
+.app-brand-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ci-text);
+}
+
+.app-brand-name span {
+  color: var(--ci-muted);
+}
+
+.app-brand p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #8a8a8a;
+}
+
+.app-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.app-nav-section {
+  margin: 0;
+  padding: 10px 16px 3px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+.app-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-left: 2px solid transparent;
+  font-size: 13px;
+  color: var(--ci-muted);
+  text-decoration: none;
+}
+
+.app-nav-link:hover {
+  background: var(--ci-soft);
+}
+
+.app-nav-link[aria-current="page"] {
+  background: var(--ci-accent-soft);
+  border-left-color: var(--ci-accent);
+  color: var(--ci-accent);
+  font-weight: 600;
+}
+
+.app-account {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ci-border);
+}
+
+.app-account p {
+  margin: 0 0 8px;
+  overflow: hidden;
+  font-size: 11px;
+  color: #8a8a8a;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-account button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--ci-border);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--ci-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.app-account button:hover {
+  background: var(--ci-soft);
+}
+
+.app-topbar,
+.app-scrim {
+  display: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: 7px;
+  background: var(--ci-black);
+  color: #ffffff;
+  font-size: 13px;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ci-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    margin-left: 0;
+    padding: 68px 16px 28px;
+  }
+
+  .app-sidebar {
+    transform: translateX(-102%);
+    transition: transform 220ms ease;
+    box-shadow: var(--ci-shadow-lg);
+  }
+
+  .app-sidebar[data-open="true"] {
+    transform: none;
+  }
+
+  .app-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 8px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--ci-border);
+  }
+
+  .app-topbar-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ci-text);
+    cursor: pointer;
+  }
+
+  .app-topbar-button:hover {
+    background: var(--ci-soft);
+  }
+
+  .app-topbar-title {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .app-topbar-title span {
+    color: var(--ci-muted);
+  }
+
+  .app-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    display: block;
+    background: rgba(17, 17, 17, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
