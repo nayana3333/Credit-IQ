@@ -78,7 +78,7 @@ export default function Simulation() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
-      <section className="ci-panel lg:col-span-2">
+      <section className="ci-panel min-w-0 lg:col-span-2">
         <h1 className="ci-page-title">What-if simulator</h1>
         <p className="mt-1 text-[13px] text-[#737373]">Change the loan and see how the default risk moves. Nothing here is saved.</p>
         <div className="mt-6 space-y-5">
@@ -107,7 +107,7 @@ export default function Simulation() {
         </div>
       </section>
 
-      <section className="space-y-6 lg:col-span-3">
+      <section className="min-w-0 space-y-6 lg:col-span-3">
         {error && <p role="alert" className="rounded-lg border border-[#F3C6C3] bg-[#FBECEB] p-3 text-[13px] text-[#B91C1C]">{error}</p>}
 
         <div className="ci-panel text-center">
@@ -126,9 +126,9 @@ export default function Simulation() {
         )}
 
         <div className="ci-panel">
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-[13px] font-medium text-[#111111]"><BarChart3 className="h-4 w-4" />Default risk as one field changes</h2>
-            <select value={varyField} onChange={(e) => setVaryField(e.target.value)} className="rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm" aria-label="Field to vary">
+            <select value={varyField} onChange={(e) => setVaryField(e.target.value)} className="min-w-0 max-w-full rounded-lg border border-[#E5E5E5] px-3 py-2 text-sm" aria-label="Field to vary">
               {SLIDERS.map((field) => <option key={field} value={field}>Vary: {FEATURE_LABELS[field]}</option>)}
             </select>
           </div>
