@@ -1,13 +1,13 @@
 import os
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 from sqlalchemy import text
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from ml.bundle import ModelBundle, ModelsUnavailable
 
-from .config import build_config
+from .config import build_config, is_production
 from .extensions import db, jwt, limiter, migrate
 from .logging_config import configure_logging
 from .routes.assistant import assistant_bp
@@ -16,6 +16,23 @@ from .routes.dashboard import dashboard_bp
 from .routes.ml import ml_bp
 
 MIGRATIONS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "migrations"))
+
+# The built React app has no inline scripts, so scripts can be locked to this origin.
+# Styles allow inline because recharts and the layout set style attributes at runtime.
+CONTENT_SECURITY_POLICY = "; ".join(
+    [
+        "default-src 'self'",
+        "script-src 'self'",
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data:",
+        "font-src 'self'",
+        "connect-src 'self'",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "frame-ancestors 'none'",
+    ]
+)
 
 
 def create_app(test_config=None):
@@ -91,6 +108,19 @@ def create_app(test_config=None):
             "docs": "https://github.com/nayana3333/Credit-IQ#api",
         }
 
+    @app.after_request
+    def security_headers(response):
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        if app.config.get("ENABLE_HSTS", is_production()):
+            response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        if request.path.startswith("/api/"):
+            response.headers.setdefault("Cache-Control", "no-store")
+        return response
+
     frontend = app.config.get("FRONTEND_DIR")
     if frontend and os.path.isfile(os.path.join(frontend, "index.html")):
         # Single-container deployment: the same service serves the built React app,
@@ -102,8 +132,14 @@ def create_app(test_config=None):
                 return jsonify({"error": "Not found"}), 404
             candidate = os.path.join(frontend, path)
             if path and os.path.isfile(candidate):
-                return send_from_directory(frontend, path)
-            return send_from_directory(frontend, "index.html")
+                response = send_from_directory(frontend, path)
+                if path.startswith("assets/"):
+                    # File names carry a content hash, so they never change and can be cached for a year.
+                    response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                return response
+            response = send_from_directory(frontend, "index.html")
+            response.headers["Cache-Control"] = "no-cache"  # always pick up the newest build
+            return response
     else:
 
         @app.get("/")

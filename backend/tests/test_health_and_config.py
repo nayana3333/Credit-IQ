@@ -134,6 +134,34 @@ def test_frontend_is_served_from_the_same_origin_when_built(tmp_path):
     assert client.get("/api/v1/health").is_json
 
 
+def test_static_assets_are_cached_and_the_html_shell_is_not(tmp_path):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>creditiq-app</html>")
+    (dist / "assets" / "app-abc123.js").write_text("console.log(1)")
+    client = make_app(tmp_path, FRONTEND_DIR=str(dist)).test_client()
+
+    assert "immutable" in client.get("/assets/app-abc123.js").headers["Cache-Control"]
+    assert client.get("/").headers["Cache-Control"] == "no-cache"
+    assert client.get("/dashboard").headers["Cache-Control"] == "no-cache"
+
+
+def test_security_headers_are_sent_on_every_response(client):
+    res = client.get("/api/v1/health")
+    csp = res.headers["Content-Security-Policy"]
+    assert "script-src 'self'" in csp and "frame-ancestors 'none'" in csp and "object-src 'none'" in csp
+    assert res.headers["X-Content-Type-Options"] == "nosniff"
+    assert res.headers["X-Frame-Options"] == "DENY"
+    assert res.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
+    assert res.headers["Cache-Control"] == "no-store"  # API responses are never cached
+    assert "Strict-Transport-Security" not in res.headers  # only sent in production
+
+
+def test_hsts_is_sent_in_production(tmp_path):
+    res = make_app(tmp_path, ENABLE_HSTS=True).test_client().get("/api/v1/health")
+    assert res.headers["Strict-Transport-Security"].startswith("max-age=")
+
+
 def _limited_app(**extra):
     return create_app(
         {
