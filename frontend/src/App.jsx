@@ -10,8 +10,8 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const Applications = lazy(() => import("./pages/Applications"));
 const BatchPredict = lazy(() => import("./pages/BatchPredict"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const LoanDecision = lazy(() => import("./pages/LoanDecision"));
-const LoanForm = lazy(() => import("./pages/LoanForm"));
+const ApplicationDecision = lazy(() => import("./pages/ApplicationDecision"));
+const ApplicationForm = lazy(() => import("./pages/ApplicationForm"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Simulation = lazy(() => import("./pages/Simulation"));
 
@@ -41,11 +41,8 @@ export default function App() {
       <Route path="/" element={<Navigate to={fallback} replace />} />
       <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
       <Route path="/applications" element={<Protected><Applications /></Protected>} />
-      <Route path="/loans" element={<Protected><Applications /></Protected>} />
-      <Route path="/applications/new" element={<Protected><LoanForm /></Protected>} />
-      <Route path="/loans/new" element={<Protected><LoanForm /></Protected>} />
-      <Route path="/applications/:id" element={<Protected><LoanDecision /></Protected>} />
-      <Route path="/loans/:id" element={<Protected><LoanDecision /></Protected>} />
+      <Route path="/applications/new" element={<Protected><ApplicationForm /></Protected>} />
+      <Route path="/applications/:id" element={<Protected><ApplicationDecision /></Protected>} />
       <Route path="/analytics" element={<Protected><Analytics /></Protected>} />
       <Route path="/simulation" element={<Protected><Simulation /></Protected>} />
       <Route path="/assistant" element={<Protected><Assistant /></Protected>} />
