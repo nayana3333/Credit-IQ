@@ -147,9 +147,9 @@ export default function Landing() {
           <figure className="m-0">
             <img
               src="/decision-report.webp"
-              width="1000"
-              height="952"
-              alt="A decision report: the application is approved at 21.7% default risk against a 22% cut-off, the models disagree so manual review is recommended, and the reasons for each model are charted."
+              width="1400"
+              height="1372"
+              alt="A decision report: the application is approved at 21.7% default risk against a 22% cut-off, the two models disagree so manual review is recommended, and each model's risk is shown against its cut-off."
               className="w-full rounded-xl border border-[#E5E5E5] shadow-[0_8px_24px_rgba(17,17,17,0.08),0_2px_6px_rgba(17,17,17,0.04)]"
               fetchPriority="high"
             />
