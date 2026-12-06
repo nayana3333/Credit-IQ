@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 
@@ -11,18 +11,35 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const finish = (data) => {
+    localStorage.setItem("token", data.access_token);
+    localStorage.setItem("user_email", data.user.email);
+    localStorage.setItem("user", JSON.stringify(data.user));
+    setAuthToken(data.access_token);
+    window.dispatchEvent(new Event("auth-changed"));
+    window.location.href = "/";
+  };
+
   const login = async () => {
     try {
       setLoading(true);
+      setMessage("");
       const { data } = await api.post("/auth/login", { email, password });
-      localStorage.setItem("token", data.access_token);
-      localStorage.setItem("user_email", email);
-      localStorage.setItem("user", JSON.stringify(data.user || { email }));
-      setAuthToken(data.access_token);
-      window.dispatchEvent(new Event("auth-changed"));
-      window.location.href = "/";
+      finish(data);
     } catch (e) {
-      setMessage(e.response?.data?.error || "Login failed");
+      setMessage(e.response?.data?.error || "Could not sign in. Please try again.");
+      setLoading(false);
+    }
+  };
+
+  const tryDemo = async () => {
+    try {
+      setLoading(true);
+      setMessage("");
+      const { data } = await api.post("/auth/demo");
+      finish(data);
+    } catch (e) {
+      setMessage(e.response?.data?.error || "The demo could not start. Please try again in a moment.");
       setLoading(false);
     }
   };
@@ -44,7 +61,7 @@ export default function Login() {
             <span className="mb-2 block text-[12px] font-medium text-[#404040]">Email address</span>
             <div className="ci-auth-field">
               <span className="ci-auth-icon"><Mail className="h-4 w-4" /></span>
-              <input className={fieldClass} value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} placeholder="demo@creditiq.com" type="email" />
+              <input className={fieldClass} value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} placeholder="you@example.com" type="email" />
             </div>
           </label>
 
@@ -59,19 +76,14 @@ export default function Login() {
             </div>
           </label>
 
-          <div className="flex items-center justify-between text-[13px]">
-            <label className="flex cursor-pointer items-center gap-2 text-[#737373]">
-              <input type="checkbox" className="h-4 w-4 rounded border-[#D4D4D4] accent-[#2554C7]" defaultChecked />
-              Remember me
-            </label>
-            <a href="#" className="font-medium text-[#2554C7] hover:underline">Forgot password?</a>
-          </div>
-
           <button onClick={login} disabled={loading} className="ci-button w-full disabled:opacity-50">
             {loading ? "Signing in..." : <>Sign in <ArrowRight className="h-[15px] w-[15px]" /></>}
           </button>
 
-          {message && <div className="rounded-lg border border-[#F3C6C3] bg-[#FBECEB] p-3 text-[13px] font-medium text-[#B91C1C]">{message}</div>}
+          <button onClick={tryDemo} disabled={loading} className="ci-button-secondary w-full disabled:opacity-50">Try the demo (no sign-up)</button>
+          <p className="text-center text-[11px] leading-5 text-[#737373]">The demo opens a private sandbox with six sample applications scored by the real models. It is deleted after 24 hours.</p>
+
+          {message && <div role="alert" className="rounded-lg border border-[#F3C6C3] bg-[#FBECEB] p-3 text-[13px] font-medium text-[#B91C1C]">{message}</div>}
 
           <p className="text-center text-[13px] text-[#737373]">
             Don't have an account? <Link to="/register" className="font-medium text-[#2554C7] hover:underline">Create account</Link>

@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 
@@ -19,7 +19,7 @@ export default function Register() {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedName) return setMessage("Please enter your full name.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(normalizedEmail)) return setMessage("Please enter a valid email address.");
-    if (password.length < 6) return setMessage("Password must be at least 6 characters.");
+    if (password.length < 8 || !/\d/.test(password)) return setMessage("Password must be at least 8 characters and include a number.");
     try {
       setLoading(true);
       await api.post("/auth/register", { name: normalizedName, email: normalizedEmail, password });
