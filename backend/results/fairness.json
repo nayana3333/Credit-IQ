@@ -1,0 +1,100 @@
+{
+  "model": "lr",
+  "threshold": 0.22,
+  "method": "5-fold cross-validated predictions for all 1,000 applicants, scored at the policy threshold",
+  "excluded_from_model": [
+    "personal_status",
+    "age",
+    "foreign_worker"
+  ],
+  "groups": {
+    "sex (from personal_status)": {
+      "female": {
+        "applicants": 310,
+        "approval_rate": 0.3677,
+        "default_rate_among_approved": 0.1228,
+        "good_customers_approved": 0.4975,
+        "too_small_to_judge": false,
+        "approval_ratio_vs_highest": 0.9949
+      },
+      "male": {
+        "applicants": 690,
+        "approval_rate": 0.3696,
+        "default_rate_among_approved": 0.0863,
+        "good_customers_approved": 0.4669,
+        "too_small_to_judge": false,
+        "approval_ratio_vs_highest": 1.0
+      }
+    },
+    "age": {
+      "25 to 39": {
+        "applicants": 552,
+        "approval_rate": 0.375,
+        "default_rate_among_approved": 0.1014,
+        "good_customers_approved": 0.4757,
+        "too_small_to_judge": false,
+        "approval_ratio_vs_highest": 0.876
+      },
+      "40 and over": {
+        "applicants": 299,
+        "approval_rate": 0.4281,
+        "default_rate_among_approved": 0.0859,
+        "good_customers_approved": 0.5294,
+        "too_small_to_judge": false,
+        "approval_ratio_vs_highest": 1.0
+      },
+      "under 25": {
+        "applicants": 149,
+        "approval_rate": 0.2282,
+        "default_rate_among_approved": 0.1176,
+        "good_customers_approved": 0.3409,
+        "too_small_to_judge": false,
+        "approval_ratio_vs_highest": 0.5331
+      }
+    },
+    "foreign worker": {
+      "no": {
+        "applicants": 37,
+        "approval_rate": 0.4865,
+        "default_rate_among_approved": 0.0,
+        "good_customers_approved": 0.5455,
+        "too_small_to_judge": true,
+        "approval_ratio_vs_highest": null
+      },
+      "yes": {
+        "applicants": 963,
+        "approval_rate": 0.3645,
+        "default_rate_among_approved": 0.1026,
+        "good_customers_approved": 0.4723,
+        "too_small_to_judge": false,
+        "approval_ratio_vs_highest": 1.0
+      }
+    }
+  },
+  "price_of_excluding_sensitive_features": {
+    "lr": {
+      "with_sensitive": {
+        "cv_auc": 0.7794,
+        "cv_cost": 414.0,
+        "threshold": 0.23
+      },
+      "without_sensitive": {
+        "cv_auc": 0.7743,
+        "cv_cost": 413.0,
+        "threshold": 0.22
+      }
+    },
+    "rf": {
+      "with_sensitive": {
+        "cv_auc": 0.7965,
+        "cv_cost": 420.0,
+        "threshold": 0.24
+      },
+      "without_sensitive": {
+        "cv_auc": 0.7902,
+        "cv_cost": 416.0,
+        "threshold": 0.24
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "cost_matrix": {
+    "approved_but_defaults": 5.0,
+    "rejected_but_would_repay": 1.0,
+    "source": "UCI Statlog (German Credit Data) documentation"
+  },
+  "thresholds": {
+    "lr": 0.22,
+    "rf": 0.24
+  },
+  "champion": "lr",
+  "challenger": "rf",
+  "selection": "minimum expected cost on 5-fold out-of-fold predictions for the 800 training rows",
+  "review_rule": "if the champion and challenger disagree, flag the application for manual review"
+}
