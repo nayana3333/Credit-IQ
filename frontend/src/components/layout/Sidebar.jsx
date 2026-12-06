@@ -1,36 +1,27 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { BarChart2, FileText, LayoutDashboard, LogOut, MessageSquare, Sliders, Upload, User } from "lucide-react";
+import { BarChart2, FileText, LayoutDashboard, LogOut, MessageSquare, Sliders, Upload } from "lucide-react";
+
+import { clearSession, getUser } from "../../session";
 
 const NAV = [
   { section: "Overview", items: [
     { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
     { label: "Applications", path: "/applications", icon: FileText },
+    { label: "Batch scoring", path: "/batch", icon: Upload },
   ] },
   { section: "Analysis", items: [
     { label: "Analytics", path: "/analytics", icon: BarChart2 },
     { label: "Simulator", path: "/simulation", icon: Sliders },
     { label: "Advisor", path: "/assistant", icon: MessageSquare },
   ] },
-  { section: "Tools", items: [
-    { label: "Batch scoring", path: "/batch", icon: Upload },
-    { label: "Profile", path: "/profile", icon: User },
-  ] },
 ];
 
 export function Sidebar({ open = false }) {
   const navigate = useNavigate();
-  let user = {};
-  try {
-    user = JSON.parse(localStorage.getItem("user") || "{}");
-  } catch {
-    user = {};
-  }
-  const email = user.email || localStorage.getItem("user_email") || "";
+  const email = getUser().email || "";
 
   const signOut = () => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    localStorage.removeItem("user_email");
+    clearSession();
     navigate("/login");
   };
 
@@ -38,7 +29,7 @@ export function Sidebar({ open = false }) {
     <aside id="app-sidebar" className="app-sidebar" data-open={open} aria-label="Main">
       <div className="app-brand">
         <span className="app-brand-name">Credit<span>IQ</span></span>
-        <p>Credit risk intelligence</p>
+        <p>Explainable credit decisions</p>
       </div>
 
       <nav className="app-nav" aria-label="Pages">

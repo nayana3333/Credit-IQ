@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 
 import { api } from "../api";
-import { startDemo, storeSession } from "../auth";
+import { startDemo } from "../auth";
+import { saveSession } from "../session";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -15,7 +16,7 @@ export default function Login() {
   const [slow, setSlow] = useState(false);
 
   const finish = (data) => {
-    storeSession(data);
+    saveSession(data);
     window.location.href = "/dashboard";
   };
 
@@ -54,7 +55,7 @@ export default function Login() {
           <div className="mb-8 text-center">
             <Link to="/" className="text-[18px] font-semibold text-[#2554C7] no-underline">Credit<span className="text-[#111111]">IQ</span></Link>
             <h1 className="mt-6 text-[24px] font-semibold text-[#111111]">Sign in</h1>
-            <p className="mt-2 text-[13px] text-[#737373]">Access your credit risk workspace.</p>
+            <p className="mt-2 text-[13px] text-[#737373]">Sign in to see the applications you have scored.</p>
           </div>
 
           <div className="space-y-5">

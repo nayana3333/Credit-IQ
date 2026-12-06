@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { AlertCircle, ArrowLeft, CheckCircle, MessageSquare, Sliders } from "lucide-react";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 import { FEATURE_LABELS, SENSITIVE_FIELDS, formatValue, percent } from "../creditFeatures";
 import Badge from "../components/ui/Badge";
 import ModelCard from "../components/ui/ModelCard";
@@ -19,8 +19,6 @@ export default function ApplicationDecision() {
 
   useEffect(() => {
     if (unsaved) return;
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
     setLoading(true);
     setError("");
     api.get(`/ml/applications/${id}`)
@@ -50,10 +48,7 @@ export default function ApplicationDecision() {
   const costRatio = data.policy ? Math.round(data.policy.cost_missed_default / data.policy.cost_wrong_rejection) : null;
 
   const openAdvisor = () => navigate(unsaved ? "/assistant" : `/assistant?application_id=${id}`);
-  const openSimulation = () => {
-    localStorage.setItem("creditiq_simulation_input", JSON.stringify(input));
-    navigate("/simulation");
-  };
+  const openSimulation = () => navigate("/simulation", { state: { application: input } });
 
   return (
     <div className="space-y-6">

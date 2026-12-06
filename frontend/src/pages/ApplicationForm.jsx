@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 import {
   CURRENCY_NOTE,
   DEFAULT_APPLICATION,
@@ -40,8 +40,6 @@ export default function ApplicationForm() {
   const submit = async () => {
     setLoading(true);
     setError("");
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
     // Fairness-monitoring fields are sent only when the applicant chose to give them.
     const payload = { ...form };
     SENSITIVE_FIELDS.forEach((field) => {
