@@ -1,0 +1,14 @@
+.git
+.github
+**/node_modules
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.env
+backend/artifacts
+backend/instance
+backend/.pytest_cache
+backend/.coverage
+frontend/dist
+docs
+*.md
