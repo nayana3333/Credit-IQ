@@ -1,74 +1,11 @@
-# CreditIQ Demo Guide
+# A five-minute tour
 
-This guide gives recruiters and reviewers a clean way to run the project locally.
+Open the app and choose **Try the demo**. It opens a private sandbox with six applications already scored by the real models, so there is nothing to type.
 
-## Fast Local Demo
-
-Backend:
-
-```bash
-cd backend
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-set FLASK_APP=run.py
-flask db upgrade
-python train_models.py
-python create_demo_user.py
-python run.py
-```
-
-Frontend:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
-Demo credentials:
-
-```text
-demo@creditiq.com
-demo12345
-```
-
-## Docker Demo
-
-From the project root:
-
-```bash
-docker compose up --build
-```
-
-Open `http://localhost:8080`.
-
-## Suggested Demo Path
-
-1. Sign in with the demo account.
-2. Open Dashboard and show application counts, approval rate, and latest model decision.
-3. Open Applications and view one decision report.
-4. Open Analytics and show model performance (including the XGBoost benchmark), ROC curves, confusion matrices, feature importance, and the calibration reliability diagram.
-5. Open the Business Impact tab and move the threshold slider to explain the cost tradeoff between missed defaults and rejected good customers.
-6. Open What-if Simulator and change loan amount/duration.
-7. Open AI Advisor and ask: "Why was this application rejected?" or "How can approval odds improve?"
-
-## Interview Talk Track
-
-- The ML layer compares Logistic Regression and Random Forest on the German Credit Dataset, with XGBoost trained as a tuned benchmark (Random Forest stays the production model).
-- The explainability layer uses SHAP-style factors plus domain sanity checks.
-- The calibration layer checks whether "confidence %" is actually trustworthy (Brier score + reliability diagram) - not just whether the model classifies well.
-- The decision layer turns confusion matrix errors into estimated portfolio cost.
-- The threshold slider shows that lending policy is a risk-appetite decision, not only a model accuracy decision.
-
-## Screenshot Checklist
-
-Capture these screens for the README or presentation:
-
-- Dashboard
-- Application decision report
-- Research analytics / Business Impact
-- What-if simulator
+1. **Dashboard.** Six applications, three approved, one flagged because the two models disagree. The header says which model decides and how it scored on held-out data.
+2. **Applications, then the flagged one.** The decision report shows both models side by side with their default risk against their own cut-offs, the reasons for each, and the application as submitted. The sensitive fields appear in a separate box labelled "Fairness monitoring only".
+3. **Simulator.** Move the loan amount or the checking account status and watch both models' risk move against the cut-off. Nothing is saved.
+4. **Analytics, Cost policy.** Change the cost of approving a defaulter from 5 to 1 and the logistic regression cut-off moves from 22% to 43%. This is the idea of the project: the cut-off is a business decision, and the model score alone does not make it.
+5. **Analytics, Models and Fairness.** The intervals are wide because only 200 applicants were held out, and the page says so. The fairness tab flags the under-25 gap and says what the audit cannot conclude.
+6. **Advisor.** Ask why a particular application was rejected. It answers from the stored decision.
+7. **New application.** Fill the form to score a fresh applicant and open the report.
