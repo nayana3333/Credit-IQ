@@ -1,7 +1,6 @@
 import os
 
 from flask import Flask, jsonify, request, send_from_directory
-from flask_cors import CORS
 from sqlalchemy import text
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -46,7 +45,6 @@ def create_app(test_config=None):
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=hops, x_host=hops)
 
     configure_logging(app)
-    CORS(app, resources={r"/api/*": {"origins": app.config["CORS_ORIGINS"]}})
     db.init_app(app)
     jwt.init_app(app)
     limiter.init_app(app)
