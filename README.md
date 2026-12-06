@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="docs/assets/logo.svg" width="76" alt="CreditIQ logo">
+  <img src="frontend/public/favicon.svg" width="72" alt="CreditIQ">
   <h1>CreditIQ</h1>
   <p><b>Credit decisions you can explain: a cost-based cut-off, a second opinion on every application, reasons for every decision and a fairness audit.</b></p>
   <p>
     <a href="https://github.com/nayana3333/Credit-IQ/actions/workflows/ci.yml"><img src="https://github.com/nayana3333/Credit-IQ/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-    <a href="https://creditiq-oudr.onrender.com"><img src="https://img.shields.io/badge/live%20app-online-0f7a52" alt="live app"></a>
+    <a href="https://creditiq-oudr.onrender.com"><img src="https://img.shields.io/badge/live%20demo-Render-0f7a52" alt="live demo"></a>
     <img src="https://img.shields.io/badge/tests-105-2554c7" alt="105 tests">
     <img src="https://img.shields.io/badge/coverage-92%25-2554c7" alt="92% coverage">
     <img src="https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white" alt="Python 3.13">
@@ -301,7 +301,7 @@ The Docker image is the unit of deployment, and [`render.yaml`](render.yaml) des
 | --- | --- |
 | scikit-learn 1.9, XGBoost 3.4, SHAP 0.54, NumPy, pandas, SciPy | Models, tuning, explanations, statistics |
 | Flask 3, SQLAlchemy, Alembic, Flask-JWT-Extended, Flask-Limiter, marshmallow | API, database, migrations, authentication, rate limits, validation |
-| React 18, Vite 5, Tailwind 3, react-router, Recharts, papaparse | Web app, charts, CSV upload |
+| React 18, Vite 5, Tailwind 3, react-router-dom, Recharts, papaparse | Web app, charts, CSV upload |
 | Docker, gunicorn, Render | Packaging and hosting |
 | pytest, ruff, GitHub Actions | Tests, lint and format, CI |
 | UCI Statlog German Credit data | Training and evaluation data |
