@@ -1,67 +1,52 @@
-import os
-import pickle
-
 from flask import Blueprint, jsonify
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
 from ..models import CreditApplication
-
+from .ml import get_bundle
 
 dashboard_bp = Blueprint("dashboard", __name__)
-
-
-def _model_accuracy():
-    metrics_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "model_metrics.pkl"))
-    try:
-        with open(metrics_path, "rb") as handle:
-            metrics = pickle.load(handle)
-        return float(metrics.get("rf", {}).get("accuracy", 0))
-    except Exception:
-        return 0
 
 
 @dashboard_bp.get("")
 @jwt_required()
 def get_dashboard():
     user_id = int(get_jwt_identity())
-    credit_apps = CreditApplication.query.filter_by(user_id=user_id).order_by(CreditApplication.created_at.desc()).all()
+    applications = (
+        CreditApplication.query.filter_by(user_id=user_id).order_by(CreditApplication.created_at.desc()).all()
+    )
+    total = len(applications)
+    approved = sum(1 for a in applications if a.final_decision == "approved")
+    rejected = sum(1 for a in applications if a.final_decision == "rejected")
+    review = sum(1 for a in applications if not a.consensus)
 
-    total = len(credit_apps)
-    approved = sum(1 for item in credit_apps if item.final_decision == "approved")
-    rejected = sum(1 for item in credit_apps if item.final_decision == "rejected")
-    pending = max(total - approved - rejected, 0)
-    consensus = sum(1 for item in credit_apps if item.consensus)
-    consensus_rate = round((consensus / total) * 100, 1) if total else 0
+    bundle = get_bundle()
+    champion = bundle.champion
+    champion_metrics = bundle.metrics["models"][champion]
 
-    recent_applications = [
+    recent = [
         {
-            "id": item.id,
-            "amount": item.credit_amount,
-            "purpose": item.purpose,
-            "date": item.created_at.isoformat(),
-            "status": item.final_decision,
-            "lr_confidence": item.lr_confidence,
-            "rf_confidence": item.rf_confidence,
-            "consensus": item.consensus,
+            "id": a.id,
+            "amount": a.credit_amount,
+            "purpose": a.purpose,
+            "date": a.created_at.isoformat(),
+            "status": a.final_decision,
+            "lr_bad_prob": a.lr_bad_prob,
+            "rf_bad_prob": a.rf_bad_prob,
+            "needs_review": not a.consensus,
         }
-        for item in credit_apps[:5]
+        for a in applications[:5]
     ]
-
     return jsonify(
         {
             "total_applications": total,
             "approved": approved,
             "rejected": rejected,
-            "pending": pending,
-            "approval_rate": round((approved / total) * 100, 1) if total else 0,
-            "consensus_rate": consensus_rate,
-            "model_accuracy": _model_accuracy(),
-            "risk_distribution": {
-                "approved": approved,
-                "rejected": rejected,
-                "pending": pending,
-            },
-            "recent_applications": recent_applications,
-            "latest_application": recent_applications[0] if recent_applications else None,
+            "needs_review": review,
+            "approval_rate": round(approved / total, 4) if total else 0,
+            "champion": champion,
+            "champion_name": champion_metrics["name"],
+            "model_test_auc": champion_metrics["test_auc"],
+            "recent_applications": recent,
+            "latest_application": recent[0] if recent else None,
         }
     )

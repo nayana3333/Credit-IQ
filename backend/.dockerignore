@@ -1,9 +1,9 @@
-.env
-.venv
 __pycache__
 *.pyc
+.venv
+.env
+artifacts
+instance
+tests
 .pytest_cache
-pytest-cache-files-*
-credit_intel.db
-credit_intel.db-journal*
-*.bak
+.coverage

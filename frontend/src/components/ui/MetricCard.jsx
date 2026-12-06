@@ -1,4 +1,4 @@
-﻿export function MetricCard({ label, value, sub, valueColor, accent }) {
+export function MetricCard({ label, value, sub, valueColor, accent }) {
   return (
     <div style={{ position: "relative", overflow: "hidden", background: "#FFFFFF", border: "1px solid #E5E5E5", borderRadius: 10, padding: "14px 16px", boxShadow: "0 1px 2px rgba(17,17,17,0.04)" }}>
       {accent && <span style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: accent }} />}

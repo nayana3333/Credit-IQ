@@ -1,34 +1,27 @@
+# Render Blueprint: one web service that serves both the API and the React app.
+# See docs/DEPLOYMENT.md. Free plan notes: the service sleeps when idle, and the disk
+# is wiped on restart, so saved data does not last. For persistent data set DATABASE_URL
+# to a PostgreSQL connection string.
 services:
   - type: web
-    name: creditiq-backend
+    name: creditiq
     runtime: docker
-    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     plan: free
+    autoDeploy: true
     healthCheckPath: /api/v1/health
     envVars:
-      - key: FLASK_ENV
+      - key: APP_ENV
         value: production
       - key: SECRET_KEY
         generateValue: true
       - key: JWT_SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
-        value: sqlite:////data/credit_intel.db
+      # Optional. Without a key the advisor answers from the stored decision.
+      - key: OPENAI_API_KEY
+        sync: false
       - key: OPENAI_BASE_URL
         value: https://openrouter.ai/api/v1
       - key: OPENAI_MODEL
         value: openai/gpt-4o-mini
-
-  - type: web
-    name: creditiq-frontend
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    envVars:
-      - key: VITE_API_BASE_URL
-        value: https://creditiq-backend.onrender.com/api/v1
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html

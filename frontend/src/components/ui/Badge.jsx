@@ -1,4 +1,4 @@
-﻿export function Badge({ status, tone, children }) {
+export function Badge({ status, tone, children }) {
   const styles = {
     approved: { bg: '#EEF6EE', text: '#15803D', border: '#BFE2C2', dot: '#1F9D45' },
     good: { bg: '#EEF6EE', text: '#15803D', border: '#BFE2C2', dot: '#1F9D45' },

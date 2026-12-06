@@ -1,4 +1,4 @@
-﻿export function EmptyState({ icon: Icon, title, subtitle, action }) {
+export function EmptyState({ icon: Icon, title, subtitle, action }) {
   return (
     <div style={{ textAlign: "center", padding: "48px 24px" }}>
       {Icon && <Icon size={32} color="#D4D4D4" style={{ marginBottom: 12 }} />}
