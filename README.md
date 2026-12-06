@@ -8,7 +8,7 @@ Credit risk decisions you can explain: two models score a loan application, a co
 ![React 18](https://img.shields.io/badge/react-18-61DAFB?logo=react&logoColor=white)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
 
-![Decision report](docs/screenshots/decision-report.png)
+![CreditIQ home page](docs/screenshots/landing.png)
 
 ## What it does
 
@@ -67,13 +67,17 @@ The preprocessing lives inside each scikit-learn pipeline, so the API passes raw
 
 ## Screenshots
 
-| Analytics: how the models were judged | Cost policy: how the cut-off is chosen |
+| Decision report: two models, reasons, review flag | Analytics: how the models were judged |
 | --- | --- |
-| ![Analytics](docs/screenshots/analytics.png) | ![Cost policy](docs/screenshots/business-impact.png) |
+| ![Decision report](docs/screenshots/decision-report.png) | ![Analytics](docs/screenshots/analytics.png) |
 
-| What-if simulator | Fairness audit |
+| Cost policy: how the cut-off is chosen | Fairness audit |
 | --- | --- |
-| ![Simulator](docs/screenshots/simulator.png) | ![Fairness](docs/screenshots/fairness.png) |
+| ![Cost policy](docs/screenshots/business-impact.png) | ![Fairness](docs/screenshots/fairness.png) |
+
+| What-if simulator | On a phone |
+| --- | --- |
+| ![Simulator](docs/screenshots/simulator.png) | <img src="docs/screenshots/mobile.png" alt="Decision report on a phone" width="260"> |
 
 ## Run it
 
