@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BarChart3, CheckCircle, RotateCcw, XCircle } from "lucide-react";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { legendLabel } from "./analytics/legend";
 
 import { api, setAuthToken } from "../api";
 import { DEFAULT_APPLICATION, FEATURE_LABELS, NUMERIC_RANGES, SCORING_FIELDS, displayValue, formatValue, optionSets, percent } from "../creditFeatures";
@@ -111,7 +112,7 @@ export default function Simulation() {
         {error && <p role="alert" className="rounded-lg border border-[#F3C6C3] bg-[#FBECEB] p-3 text-[13px] text-[#B91C1C]">{error}</p>}
 
         <div className="ci-panel text-center">
-          <div className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${!result ? "bg-[#F7F5F0] text-[#A3A3A3]" : approved ? "bg-[#EEF6EE] text-[#15803D]" : "bg-[#FBECEB] text-[#B91C1C]"}`}>
+          <div className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full ${!result ? "bg-[#F7F5F0] text-[#737373]" : approved ? "bg-[#EEF6EE] text-[#15803D]" : "bg-[#FBECEB] text-[#B91C1C]"}`}>
             {approved ? <CheckCircle className="h-8 w-8" /> : <XCircle className="h-8 w-8" />}
           </div>
           <p className="mt-3 text-[20px] font-medium capitalize text-[#111111]">{final || (loading ? "Scoring..." : "-")}</p>
@@ -138,11 +139,11 @@ export default function Simulation() {
               <XAxis dataKey="value" />
               <YAxis domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
               <Tooltip formatter={(v) => percent(v, 1)} labelFormatter={(v) => `${FEATURE_LABELS[varyField]}: ${v}`} />
-              <Legend />
+              <Legend formatter={legendLabel} />
               <Line name="Logistic Regression" dataKey="lr_bad_probability" stroke="#2563EB" strokeWidth={3} dot={false} />
               <Line name="Random Forest" dataKey="rf_bad_probability" stroke="#F97316" strokeWidth={3} dot={false} />
               {result && <ReferenceLine y={result.lr.threshold} stroke="#2563EB" strokeDasharray="4 4" label={{ value: "LR cut-off", position: "insideTopRight", fontSize: 10, fill: "#2563EB" }} />}
-              {result && <ReferenceLine y={result.rf.threshold} stroke="#F97316" strokeDasharray="4 4" label={{ value: "RF cut-off", position: "insideBottomRight", fontSize: 10, fill: "#F97316" }} />}
+              {result && <ReferenceLine y={result.rf.threshold} stroke="#F97316" strokeDasharray="4 4" label={{ value: "RF cut-off", position: "insideBottomRight", fontSize: 10, fill: "#C2410C" }} />}
             </LineChart>
           </ResponsiveContainer>
           <p className="mt-2 text-[11px] text-[#737373]">A line above its dashed cut-off means that model would reject at that value.</p>

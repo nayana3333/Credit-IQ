@@ -113,7 +113,7 @@ export default function ApplicationDecision() {
             ))}
           </section>
           <p className="text-[11px] text-[#737373]">
-            Bars are SHAP values: how much each field moved this applicant's default-risk score. <span className="font-medium text-[#DC2626]">Red</span> raises risk (toward rejection), <span className="font-medium text-[#1F9D45]">green</span> lowers it.
+            Bars are SHAP values: how much each field moved this applicant's default-risk score. <span className="font-medium text-[#DC2626]">Red</span> raises risk (toward rejection), <span className="font-medium text-[#15803D]">green</span> lowers it.
           </p>
         </main>
 

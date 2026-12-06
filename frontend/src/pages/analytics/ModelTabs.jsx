@@ -1,7 +1,8 @@
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { FEATURE_LABELS, percent } from "../../creditFeatures";
-import { MODEL_COLORS, SERVED_MODELS, fixed, roleOf } from "./shared";
+import { MODEL_COLORS, MODEL_TEXT_COLORS, SERVED_MODELS, fixed, roleOf } from "./shared";
+import { legendLabel } from "./legend";
 
 const panel = "rounded-lg border border-[#E5E5E5] bg-white p-5";
 const kindsIn = (models) => ["lr", "rf", "xgb"].filter((kind) => models[kind]);
@@ -56,7 +57,7 @@ export function ModelComparison({ metrics }) {
               const m = models[kind];
               return (
                 <tr key={kind} className={index % 2 ? "bg-[#FFFCF7]" : "bg-white"}>
-                  <td className="p-3 font-semibold" style={{ color: MODEL_COLORS[kind] }}>{m.name}</td>
+                  <td className="p-3 font-semibold" style={{ color: MODEL_TEXT_COLORS[kind] }}>{m.name}</td>
                   <td>{roleOf(kind, champion)}</td>
                   <td>{fixed(m.test_auc)} ({fixed(m.test_auc_ci95[0], 2)} to {fixed(m.test_auc_ci95[1], 2)})</td>
                   <td>{fixed(m.cv_auc)}</td>
@@ -92,7 +93,7 @@ export function RocCurves({ metrics }) {
           <XAxis type="number" dataKey="fpr" domain={[0, 1]} name="False positive rate" label={{ value: "Good customers rejected (false positive rate)", position: "insideBottom", offset: -4, fontSize: 12 }} />
           <YAxis type="number" dataKey="tpr" domain={[0, 1]} name="True positive rate" label={{ value: "Defaulters caught", angle: -90, position: "insideLeft", fontSize: 12 }} />
           <Tooltip formatter={(value) => Number(value).toFixed(2)} />
-          <Legend verticalAlign="top" />
+          <Legend verticalAlign="top" formatter={legendLabel} />
           <Line data={[{ fpr: 0, tpr: 0 }, { fpr: 1, tpr: 1 }]} dataKey="tpr" name="No skill" stroke="#9CA3AF" strokeDasharray="5 5" dot={false} isAnimationActive={false} />
           {kindsIn(models).map((kind) => (
             <Line key={kind} data={toPoints(models[kind].roc)} dataKey="tpr" name={`${models[kind].name} (AUC ${fixed(models[kind].test_auc, 2)})`} stroke={MODEL_COLORS[kind]} strokeWidth={2.5} dot={false} isAnimationActive={false} />
@@ -169,7 +170,7 @@ export function Errors({ metrics }) {
                 const row = models[kind][key];
                 return (
                   <tr key={`${kind}-${key}`} className={key === "at_policy_threshold" ? "bg-[#FFFCF7]" : "bg-white"}>
-                    <td className="p-3 font-semibold" style={{ color: MODEL_COLORS[kind] }}>{models[kind].name}</td>
+                    <td className="p-3 font-semibold" style={{ color: MODEL_TEXT_COLORS[kind] }}>{models[kind].name}</td>
                     <td>{percent(row.threshold)} ({label})</td>
                     <td>{percent(row.approval_rate)}</td>
                     <td>{row.missed_defaults}</td>
@@ -227,7 +228,7 @@ export function Calibration({ metrics }) {
         {kinds.map((kind) => (
           <div key={kind} className="rounded-lg border border-[#E5E5E5] bg-white p-4">
             <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#737373]">{models[kind].name}</p>
-            <p className="mt-3 text-2xl font-semibold" style={{ color: MODEL_COLORS[kind] }}>{fixed(models[kind].brier)}</p>
+            <p className="mt-3 text-2xl font-semibold" style={{ color: MODEL_TEXT_COLORS[kind] }}>{fixed(models[kind].brier)}</p>
             <p className="mt-1 text-xs text-[#737373]">Brier score. Lower is better; always predicting the 30% base rate scores about 0.21.</p>
           </div>
         ))}
@@ -239,7 +240,7 @@ export function Calibration({ metrics }) {
             <XAxis type="number" dataKey="prob_pred" domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} label={{ value: "Predicted default probability", position: "insideBottom", offset: -4, fontSize: 12 }} />
             <YAxis type="number" dataKey="prob_true" domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} label={{ value: "Actual default rate", angle: -90, position: "insideLeft", fontSize: 12 }} />
             <Tooltip formatter={(value) => `${(value * 100).toFixed(1)}%`} />
-            <Legend verticalAlign="top" />
+            <Legend verticalAlign="top" formatter={legendLabel} />
             <Line data={[{ prob_pred: 0, prob_true: 0 }, { prob_pred: 1, prob_true: 1 }]} dataKey="prob_true" name="Perfectly calibrated" stroke="#9CA3AF" strokeDasharray="5 5" dot={false} isAnimationActive={false} />
             {kinds.map((kind) => (
               <Line key={kind} data={models[kind].calibration.prob_pred.map((x, i) => ({ prob_pred: x, prob_true: models[kind].calibration.prob_true[i] }))} dataKey="prob_true" name={models[kind].name} stroke={MODEL_COLORS[kind]} strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
