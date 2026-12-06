@@ -157,7 +157,7 @@ def chat():
             return jsonify({"error": "Application not found."}), 404
 
     api_key = os.environ.get("OPENAI_API_KEY", "")
-    if api_key and application is not None and api_key != "your-openai-api-key-here":
+    if api_key and application is not None:
         try:
             context, _ = build_context(application, bundle)
             reply = _llm_reply(message, data.get("conversation_history") or [], context)

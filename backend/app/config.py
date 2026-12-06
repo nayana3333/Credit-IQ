@@ -87,7 +87,6 @@ def build_config():
         "SQLALCHEMY_DATABASE_URI": database_uri(),
         "SQLALCHEMY_TRACK_MODIFICATIONS": False,
         "MAX_CONTENT_LENGTH": 1024 * 1024,  # 1 MB: enough for a 100-row CSV, small enough to refuse abuse
-        "CORS_ORIGINS": [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()],
         "ARTIFACTS_DIR": os.getenv("CREDITIQ_ARTIFACTS_DIR") or None,
         "FRONTEND_DIR": os.getenv("FRONTEND_DIR") or os.path.join(BASE_DIR, "static"),
     }

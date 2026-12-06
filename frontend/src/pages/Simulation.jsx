@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { BarChart3, CheckCircle, RotateCcw, XCircle } from "lucide-react";
+import { useLocation } from "react-router-dom";
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { legendLabel } from "./analytics/legend";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 import { DEFAULT_APPLICATION, FEATURE_LABELS, NUMERIC_RANGES, SCORING_FIELDS, displayValue, formatValue, optionSets, percent } from "../creditFeatures";
 import ModelCard from "../components/ui/ModelCard";
 import SHAPChart from "../components/ui/SHAPChart";
@@ -18,23 +19,16 @@ const SWEEPS = {
   installment_rate: [1, 2, 3, 4],
 };
 
-function startingForm() {
-  // The decision page hands over the application it came from; use it once.
-  try {
-    const stored = JSON.parse(localStorage.getItem("creditiq_simulation_input"));
-    localStorage.removeItem("creditiq_simulation_input");
-    if (stored) {
-      const scoring = Object.fromEntries(SCORING_FIELDS.filter((f) => stored[f] !== undefined).map((f) => [f, stored[f]]));
-      return { ...DEFAULT_APPLICATION, ...scoring };
-    }
-  } catch {
-    // fall through to the defaults
-  }
-  return DEFAULT_APPLICATION;
+// The decision page can hand over the application it came from; otherwise start from the defaults.
+function startingForm(application) {
+  if (!application) return DEFAULT_APPLICATION;
+  const scoring = Object.fromEntries(SCORING_FIELDS.filter((f) => application[f] !== undefined).map((f) => [f, application[f]]));
+  return { ...DEFAULT_APPLICATION, ...scoring };
 }
 
 export default function Simulation() {
-  const [form, setForm] = useState(startingForm);
+  const { state } = useLocation();
+  const [form, setForm] = useState(() => startingForm(state?.application));
   const [result, setResult] = useState(null);
   const [varyField, setVaryField] = useState("credit_amount");
   const [series, setSeries] = useState([]);
@@ -45,8 +39,6 @@ export default function Simulation() {
 
   // Re-score a moment after the last change. save=false keeps experiments out of the applications list.
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
     let cancelled = false;
     const timer = setTimeout(async () => {
       setLoading(true);

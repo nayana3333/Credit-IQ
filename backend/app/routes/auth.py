@@ -1,7 +1,7 @@
 import re
 
 from flask import Blueprint, current_app, jsonify, request
-from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required
+from flask_jwt_extended import create_access_token
 from sqlalchemy.exc import IntegrityError, OperationalError
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -85,10 +85,3 @@ def demo_login():
     """Sign in to a private sandbox account holding sample applications scored by the real models."""
     user = create_demo_session(get_bundle())
     return jsonify({"access_token": create_access_token(identity=str(user.id)), "user": _user_payload(user)})
-
-
-@auth_bp.get("/profile")
-@jwt_required()
-def profile():
-    user = db.get_or_404(User, int(get_jwt_identity()))
-    return jsonify(_user_payload(user))
