@@ -1,0 +1,15 @@
+line-length = 120
+target-version = "py313"
+extend-exclude = ["migrations/versions"]
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = [
+  "S101",  # assert is how pytest tests are written
+  "E501",  # long lines are left to the formatter's judgement
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S105", "S106", "S311", "B011"]
+"ml/training.py" = ["S301"]
+"ml/bundle.py" = ["S301"]

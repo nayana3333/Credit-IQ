@@ -1,0 +1,7 @@
+[run]
+source = app, ml
+# Training is exercised end to end by CI (train_models.py, then the whole suite on its output).
+omit = ml/training.py
+
+[report]
+show_missing = true
