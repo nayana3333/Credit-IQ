@@ -1,4 +1,4 @@
-﻿export function PageHeader({ eyebrow, title, subtitle, description, action }) {
+export function PageHeader({ eyebrow, title, subtitle, description, action }) {
   const helper = subtitle || description;
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, marginBottom: 24 }}>

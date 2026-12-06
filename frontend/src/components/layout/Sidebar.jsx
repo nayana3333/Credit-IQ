@@ -1,4 +1,4 @@
-﻿import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { BarChart2, FileText, LayoutDashboard, LogOut, MessageSquare, Sliders, Upload, User } from "lucide-react";
 
 const NAV = [
@@ -9,10 +9,10 @@ const NAV = [
   { section: "Analysis", items: [
     { label: "Analytics", path: "/analytics", icon: BarChart2 },
     { label: "Simulator", path: "/simulation", icon: Sliders },
-    { label: "AI Advisor", path: "/assistant", icon: MessageSquare },
+    { label: "Advisor", path: "/assistant", icon: MessageSquare },
   ] },
   { section: "Tools", items: [
-    { label: "Batch Predict", path: "/batch", icon: Upload },
+    { label: "Batch scoring", path: "/batch", icon: Upload },
     { label: "Profile", path: "/profile", icon: User },
   ] },
 ];
@@ -60,7 +60,7 @@ export function Sidebar() {
           <div key={section}>
             <p style={{ fontSize: 10, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.08em", color: "#A3A3A3", padding: "10px 16px 3px", margin: 0 }}>{section}</p>
             {items.map(({ label, path, icon: Icon }) => {
-              const active = location.pathname === path || (path === "/applications" && (location.pathname.startsWith("/applications") || location.pathname.startsWith("/loans")));
+              const active = location.pathname === path || (path === "/applications" && location.pathname.startsWith("/applications"));
               return (
                 <button
                   key={path}
