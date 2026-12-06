@@ -1,5 +1,4 @@
 <div align="center">
-  <img src="frontend/public/favicon.svg" width="72" alt="CreditIQ">
   <h1>CreditIQ</h1>
   <p><b>Credit decisions you can explain: a cost-based cut-off, a second opinion on every application, reasons for every decision and a fairness audit.</b></p>
   <p>
