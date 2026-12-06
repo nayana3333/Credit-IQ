@@ -1,29 +1,20 @@
+# One command demo:  docker compose up --build   ->  http://localhost:8080
 services:
-  backend:
-    build:
-      context: ./backend
+  creditiq:
+    build: .
+    ports:
+      - "8080:5000"
     environment:
-      FLASK_ENV: production
-      SECRET_KEY: ${SECRET_KEY:-change-this-in-production}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-this-too}
-      DATABASE_URL: sqlite:////data/credit_intel.db
+      # Local demo secrets. For anything shared, set your own random values (at least 32 characters).
+      SECRET_KEY: ${SECRET_KEY:-local-demo-secret-key-not-for-production-use}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-demo-jwt-secret-not-for-production-use}
+      DATABASE_URL: sqlite:////app/instance/creditiq.db
+      # Optional: set a key to switch the advisor from built-in answers to an LLM.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://openrouter.ai/api/v1}
       OPENAI_MODEL: ${OPENAI_MODEL:-openai/gpt-4o-mini}
-      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:8080}
-    ports:
-      - "5000:5000"
     volumes:
-      - creditiq-data:/data
-    command: sh -c "flask db upgrade && python create_demo_user.py && gunicorn --bind 0.0.0.0:5000 run:app"
-
-  frontend:
-    build:
-      context: ./frontend
-    depends_on:
-      - backend
-    ports:
-      - "8080:80"
+      - creditiq-data:/app/instance
 
 volumes:
   creditiq-data:
