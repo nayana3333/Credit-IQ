@@ -88,7 +88,7 @@ export default function ApplicationForm() {
         <div className="mt-5 grid gap-2 sm:grid-cols-4">
           {steps.map((item, index) => (
             <div key={item.title} className={`rounded-lg border px-3 py-2 text-sm ${index === step ? "border-[#111111] bg-white text-[#111111]" : "border-[#E5E5E5] bg-[#FFFCF7] text-[#737373]"}`}>
-              <span className="text-xs text-[#A3A3A3]">Step {index + 1}</span>
+              <span className="text-xs text-[#737373]">Step {index + 1}</span>
               <p className="font-medium">{item.title}</p>
             </div>
           ))}

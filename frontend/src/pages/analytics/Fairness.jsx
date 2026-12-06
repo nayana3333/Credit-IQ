@@ -68,7 +68,7 @@ export default function Fairness({ fairness }) {
                 const low = !small && s.approval_ratio_vs_highest < FOUR_FIFTHS;
                 return (
                   <tr key={group} className="border-t border-[#F7F5F0]">
-                    <td className="p-3 font-medium first-letter:uppercase">{group}{small && <span className="ml-2 text-xs font-normal text-[#A3A3A3]">too few to judge</span>}</td>
+                    <td className="p-3 font-medium first-letter:uppercase">{group}{small && <span className="ml-2 text-xs font-normal text-[#737373]">too few to judge</span>}</td>
                     <td>{s.applicants}</td>
                     <td>{percent(s.approval_rate, 1)}</td>
                     <td className={low ? "font-semibold text-[#B45309]" : ""}>{small ? "-" : s.approval_ratio_vs_highest.toFixed(2)}</td>

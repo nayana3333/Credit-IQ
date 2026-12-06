@@ -3,7 +3,8 @@ import { CartesianGrid, Legend, Line, LineChart, ReferenceDot, ResponsiveContain
 
 import { api } from "../../api";
 import { percent } from "../../creditFeatures";
-import { MODEL_COLORS, SERVED_MODELS } from "./shared";
+import { MODEL_COLORS, MODEL_TEXT_COLORS, SERVED_MODELS } from "./shared";
+import { legendLabel } from "./legend";
 
 const panel = "rounded-lg border border-[#E5E5E5] bg-white p-5";
 
@@ -68,7 +69,7 @@ export default function CostPolicy({ metrics }) {
               const saving = m.at_0_5.cost - m.at_optimal.cost;
               return (
                 <section key={kind} className={panel}>
-                  <h3 className="font-semibold" style={{ color: MODEL_COLORS[kind] }}>{m.model_name}{kind === impact.champion ? " (decides)" : ""}</h3>
+                  <h3 className="font-semibold" style={{ color: MODEL_TEXT_COLORS[kind] }}>{m.model_name}{kind === impact.champion ? " (decides)" : ""}</h3>
                   <dl className="mt-3 space-y-2 text-sm">
                     <div className="flex justify-between"><dt className="text-[#737373]">Chosen cut-off</dt><dd className="font-semibold">{percent(m.optimal_threshold)}</dd></div>
                     <div className="flex justify-between"><dt className="text-[#737373]">Approved</dt><dd>{percent(m.at_optimal.approval_rate)}</dd></div>
@@ -91,7 +92,7 @@ export default function CostPolicy({ metrics }) {
                 <XAxis type="number" dataKey="threshold" domain={[0, 1]} tickFormatter={(v) => `${Math.round(v * 100)}%`} label={{ value: "Cut-off: reject when default risk is at or above", position: "insideBottom", offset: -4, fontSize: 12 }} />
                 <YAxis type="number" dataKey="cost" label={{ value: "Total cost (units)", angle: -90, position: "insideLeft", fontSize: 12 }} />
                 <Tooltip formatter={(v) => Number(v).toFixed(0)} labelFormatter={(v) => `Cut-off ${percent(v)}`} />
-                <Legend verticalAlign="top" />
+                <Legend verticalAlign="top" formatter={legendLabel} />
                 {SERVED_MODELS.map((kind) => (
                   <Line key={kind} data={impact.models[kind].curve} dataKey="cost" name={impact.models[kind].model_name} stroke={MODEL_COLORS[kind]} strokeWidth={2.5} dot={false} isAnimationActive={false} />
                 ))}
