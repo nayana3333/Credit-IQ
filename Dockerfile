@@ -8,7 +8,6 @@ WORKDIR /web
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
-# No VITE_API_BASE_URL: the app calls /api/v1 on whatever host serves it.
 RUN npm run build
 
 # ---- stage 2: API + static files --------------------------------------------------

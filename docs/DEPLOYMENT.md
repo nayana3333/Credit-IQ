@@ -38,7 +38,6 @@ It checks health, the web app, demo sign-in, scoring, and that an unsigned reque
 | `OPENAI_BASE_URL`, `OPENAI_MODEL` | No | Any OpenAI-compatible provider |
 | `TRUSTED_PROXY_HOPS` | No, defaults to 1 in production | Reverse proxies in front of the app. Set to 0 if the app is exposed directly |
 | `RATELIMIT_DEFAULT` | No | Default per-visitor limit for API calls |
-| `CORS_ORIGINS` | No | Comma-separated origins. Not needed when one service serves everything |
 
 ### Free-tier behaviour
 
@@ -55,7 +54,6 @@ Any host that runs a Docker image works: the container listens on `$PORT` (defau
 
 | Symptom | Likely cause |
 | --- | --- |
-| The page loads and every API call fails | The web app was built with `VITE_API_BASE_URL` pointing at another host. Leave it unset for the single-service deployment |
 | Health returns 503 with `models.loaded` false | The training step failed or the bundle is missing. Check the build log |
 | Health returns 503 with `database: false` | `DATABASE_URL` is wrong or unreachable. The log names the cause |
 | The service restarts in a loop | Usually memory. Confirm there is one worker, and check the instance size |
