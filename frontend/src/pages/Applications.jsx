@@ -1,74 +1,60 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Eye, FileText, Plus, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { api, setAuthToken } from "../api";
-import { displayValue, percent } from "../creditFeatures";
+import { displayValue, money, percent } from "../creditFeatures";
 import Badge from "../components/ui/Badge";
 import EmptyState from "../components/ui/EmptyState";
 import LoadingSkeleton from "../components/ui/LoadingSkeleton";
 import MetricCard from "../components/ui/MetricCard";
 import PageHeader from "../components/ui/PageHeader";
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value) || 0);
-}
-
-function riskTone(status) {
-  const value = String(status || "").toLowerCase();
-  if (value.includes("approve") || value.includes("low")) return "approved";
-  if (value.includes("review") || value.includes("manual") || value.includes("pending")) return "pending";
-  if (value.includes("reject") || value.includes("high")) return "rejected";
-  return "neutral";
-}
-
 export default function Applications() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [decisionFilter, setDecisionFilter] = useState("all");
+  const [filter, setFilter] = useState("all");
   const navigate = useNavigate();
 
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) setAuthToken(token);
-
-    api
-      .get("/ml/applications")
-      .then(({ data }) => setApplications(Array.isArray(data) ? data : []))
-      .catch(() => api.get("/loans").then(({ data }) => setApplications(Array.isArray(data) ? data : [])).catch(() => setApplications([])))
+    api.get("/ml/applications")
+      .then(({ data }) => setApplications(data))
+      .catch(() => setError("Could not load your applications. Please refresh in a moment."))
       .finally(() => setLoading(false));
   }, []);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return applications.filter((item) => {
-      const decision = String(item.final_decision || item.status || item.risk_level || "pending").toLowerCase();
-      const searchable = [item.id, item.purpose, item.credit_purpose, item.credit_amount, item.duration, decision].join(" ").toLowerCase();
+      const searchable = [item.id, displayValue("purpose", item.purpose), item.credit_amount, item.duration, item.final_decision].join(" ").toLowerCase();
       const matchesQuery = !needle || searchable.includes(needle);
-      const matchesDecision = decisionFilter === "all" || decision.includes(decisionFilter);
-      return matchesQuery && matchesDecision;
+      const matchesFilter = filter === "all" || (filter === "review" ? item.needs_review : item.final_decision === filter);
+      return matchesQuery && matchesFilter;
     });
-  }, [applications, query, decisionFilter]);
+  }, [applications, query, filter]);
 
-  const stats = useMemo(() => {
-    const totalAmount = applications.reduce((sum, item) => sum + Number(item.loan_amount || item.credit_amount || 0), 0);
-    const approved = applications.filter((item) => String(item.status || item.final_decision || "").toLowerCase().includes("approve")).length;
-    return { totalAmount, approved };
-  }, [applications]);
+  const counts = useMemo(
+    () => ({
+      approved: applications.filter((item) => item.final_decision === "approved").length,
+      review: applications.filter((item) => item.needs_review).length,
+    }),
+    [applications]
+  );
+
+  const newApplication = <button className="ci-button" onClick={() => navigate("/applications/new")}><Plus size={15} />New application</button>;
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="Applications"
-        subtitle="Review submitted borrowers, model decisions, and explainability outputs."
-        action={<button className="ci-button" onClick={() => navigate("/applications/new")}><Plus size={15} />New application</button>}
-      />
+      <PageHeader title="Applications" subtitle="Every application you have scored, with both models' verdicts." action={newApplication} />
 
       <div className="grid gap-3 md:grid-cols-3">
         <MetricCard label="Total applications" value={applications.length} accent="#2554C7" />
-        <MetricCard label="Approved" value={stats.approved} accent="#1F9D45" />
-        <MetricCard label="Requested amount" value={formatCurrency(stats.totalAmount)} accent="#D97706" />
+        <MetricCard label="Approved" value={counts.approved} accent="#1F9D45" />
+        <MetricCard label="Flagged for review" value={counts.review} sub="Models disagree" accent="#D97706" />
       </div>
 
       <section className="ci-panel">
@@ -77,56 +63,50 @@ export default function Applications() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A3A3A3]" />
             <input className="ci-input pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by ID, purpose, amount, decision" />
           </div>
-          <select className="ci-input w-full lg:w-44" value={decisionFilter} onChange={(event) => setDecisionFilter(event.target.value)}>
+          <select className="ci-input w-full lg:w-48" value={filter} onChange={(event) => setFilter(event.target.value)}>
             <option value="all">All decisions</option>
-            <option value="approve">Approved</option>
-            <option value="review">Review</option>
-            <option value="reject">Rejected</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="review">Flagged for review</option>
           </select>
         </div>
+
+        {error && <p role="alert" className="mb-4 rounded-lg border border-[#F3C6C3] bg-[#FBECEB] p-3 text-[13px] text-[#B91C1C]">{error}</p>}
 
         {loading ? (
           <LoadingSkeleton rows={6} />
         ) : filtered.length === 0 ? (
-          <EmptyState icon={FileText} title="No applications found" description="Adjust the filters or create a new credit application." action={<button className="ci-button" onClick={() => navigate("/applications/new")}><Plus size={15} />New application</button>} />
+          <EmptyState icon={FileText} title="No applications found" subtitle="Change the filters or score a new application." action={newApplication} />
         ) : (
           <div className="overflow-x-auto">
-            <table className="ci-table min-w-[1050px]">
+            <table className="ci-table min-w-[960px]">
               <thead>
                 <tr>
-                  <th>Applicant</th>
-                  <th>Loan Amount</th>
+                  <th>Application</th>
+                  <th>Amount</th>
                   <th>Duration</th>
                   <th>Purpose</th>
-                  <th>Risk Score</th>
+                  <th>Default risk (LR / RF)</th>
                   <th>Decision</th>
-                  <th>Model</th>
+                  <th>Review</th>
                   <th>Date</th>
                   <th className="text-right">Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((item) => {
-                  const decision = item.final_decision || item.status || item.risk_level || "Pending";
-                  const confidence = Number(item.rf_confidence || item.confidence || 0);
-                  const riskScore = confidence ? percent(confidence) : "-";
-                  return (
-                    <tr key={item.id}>
-                      <td>
-                        <p className="font-medium">Applicant #{String(item.id).padStart(4, "0")}</p>
-                        <p className="text-[11px] text-[#A3A3A3]">Credit file</p>
-                      </td>
-                      <td className="font-medium">{formatCurrency(item.credit_amount || item.loan_amount)}</td>
-                      <td>{item.duration_months || item.duration || "-"} months</td>
-                      <td>{displayValue("purpose", item.purpose || item.credit_purpose) || "Credit request"}</td>
-                      <td>{riskScore}</td>
-                      <td><Badge tone={riskTone(decision)}>{decision}</Badge></td>
-                      <td>{item.rf_decision ? "RF + LR" : "Decision engine"}</td>
-                      <td>{item.created_at ? new Date(item.created_at).toLocaleDateString("en-IN") : "Recently"}</td>
-                      <td className="text-right"><button className="ci-button-secondary inline-flex" onClick={() => navigate(`/applications/${item.id}`)}><Eye size={14} />View</button></td>
-                    </tr>
-                  );
-                })}
+                {filtered.map((item) => (
+                  <tr key={item.id}>
+                    <td className="font-medium">#{String(item.id).padStart(4, "0")}</td>
+                    <td className="font-medium">{money(item.credit_amount)}</td>
+                    <td>{item.duration} months</td>
+                    <td>{displayValue("purpose", item.purpose)}</td>
+                    <td>{percent(item.lr_bad_prob)} / {percent(item.rf_bad_prob)}</td>
+                    <td><Badge tone={item.final_decision === "approved" ? "approved" : "rejected"}>{item.final_decision}</Badge></td>
+                    <td>{item.needs_review ? <Badge tone="pending">Review</Badge> : <span className="text-[#A3A3A3]">-</span>}</td>
+                    <td>{item.created_at ? new Date(item.created_at).toLocaleDateString() : "-"}</td>
+                    <td className="text-right"><button className="ci-button-secondary inline-flex" onClick={() => navigate(`/applications/${item.id}`)}><Eye size={14} />View</button></td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -135,5 +115,3 @@ export default function Applications() {
     </div>
   );
 }
-
-
