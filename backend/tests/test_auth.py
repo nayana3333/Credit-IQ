@@ -45,11 +45,9 @@ def test_duplicate_email_is_rejected(client):
     assert client.post("/api/v1/auth/register", json=body).status_code == 409
 
 
-def test_profile_requires_a_token(client, auth_headers):
-    assert client.get("/api/v1/auth/profile").status_code == 401
-    res = client.get("/api/v1/auth/profile", headers=auth_headers)
-    assert res.status_code == 200
-    assert res.get_json()["email"] == "testuser@example.com"
+def test_protected_routes_need_a_token(client, auth_headers):
+    assert client.get("/api/v1/ml/applications").status_code == 401
+    assert client.get("/api/v1/ml/applications", headers=auth_headers).status_code == 200
 
 
 def test_demo_login_seeds_applications_scored_by_the_real_models(client, bundle):
