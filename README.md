@@ -251,19 +251,19 @@ Some of the tests check more than "returns 200": the SHAP contributions plus the
 
 ## What is built, and where it stops
 
-Every claim, the evidence behind it, and its limit. **Built** means implemented and measured; **partial** means it works with a stated gap.
+Every claim, the evidence behind it, and its limit.
 
-| # | Claim | Status | Evidence | Limit |
-| --- | --- | --- | --- | --- |
-| 1 | A cost-based cut-off costs less than 50% | built | [`metrics.json`](backend/results/metrics.json): saving of 81 on the held-out rows (95% interval 28 to 138) | The 5-to-1 cost is the data set's assumption, not a real lender's; only 200 rows were held out |
-| 2 | Logistic regression is a fair choice for champion | built | The cost gap to the random forest is -39 to 46 (cross-validated), so the models are tied; the rule is in the code and tested | A tie decided by simplicity, not a proven win |
-| 3 | Two models flag cases a person should look at | partial | `ml/bundle.py`, `test_predict` | The flag marks disagreement between the models. It is not a measured probability that the decision is wrong |
-| 4 | Reasons for every decision | built | `ml/explain.py`; `test_explanations` checks the pieces add up | SHAP explains the model, not the world: in this 1994 sample a "critical account" lowers the risk, which is a property of the data |
-| 5 | Sensitive fields are not inputs, and the outcome is audited | built | [`fairness.json`](backend/results/fairness.json), `test_results` | The audit finds a gap for under-25s (ratio 0.53) and cannot say why |
-| 6 | The probabilities mean what they say | partial | Calibration tab, five bins on the held-out rows | Coarse (about 40 applicants a bin) and not recalibrated afterwards |
-| 7 | The results can be reproduced | built | Seeded, single-threaded training; the data's SHA-256 is stored; CI retrains and compares with a tolerance of 0.005 | Tied to the pinned library versions; the model bundle refuses to load under another scikit-learn version |
-| 8 | A safe public demo | built | Private sandbox per visitor, deleted after 24 hours; rate limits; ownership checks | Free hosting: the instance sleeps, and registered accounts are wiped when it restarts (the demo sandbox is recreated) |
-| 9 | An advisor that explains a stored decision | partial | Grounded on the saved record, falls back to a rule-based answer; `test_assistant` | No formal evaluation of the language model's answers |
+| # | Claim | Evidence | Limit |
+| --- | --- | --- | --- |
+| 1 | A cost-based cut-off costs less than 50% | [`metrics.json`](backend/results/metrics.json): saving of 81 on the held-out rows (95% interval 28 to 138) | The 5-to-1 cost is the data set's assumption, not a real lender's; only 200 rows were held out |
+| 2 | Logistic regression is a fair choice for champion | The cost gap to the random forest is -39 to 46 (cross-validated), so the models are tied; the rule is in the code and tested | A tie decided by simplicity, not a proven win |
+| 3 | Two models flag cases a person should look at | `ml/bundle.py`, `test_predict` | The flag marks disagreement between the models. It is not a measured probability that the decision is wrong |
+| 4 | Reasons for every decision | `ml/explain.py`; `test_explanations` checks the pieces add up | SHAP explains the model, not the world: in this 1994 sample a "critical account" lowers the risk, which is a property of the data |
+| 5 | Sensitive fields are not inputs, and the outcome is audited | [`fairness.json`](backend/results/fairness.json), `test_results` | The audit finds a gap for under-25s (ratio 0.53) and cannot say why |
+| 6 | The probabilities mean what they say | Calibration tab, five bins on the held-out rows | Coarse (about 40 applicants a bin) and not recalibrated afterwards |
+| 7 | The results can be reproduced | Seeded, single-threaded training; the data's SHA-256 is stored; CI retrains and compares with a tolerance of 0.005 | Tied to the pinned library versions; the model bundle refuses to load under another scikit-learn version |
+| 8 | A safe public demo | Private sandbox per visitor, deleted after 24 hours; rate limits; ownership checks | Free hosting: the instance sleeps, and registered accounts are wiped when it restarts (the demo sandbox is recreated) |
+| 9 | An advisor that explains a stored decision | Grounded on the saved record, falls back to a rule-based answer; `test_assistant` | No formal evaluation of the language model's answers |
 
 **Not built:** a real lender's costs and data, reject inference (nothing is known about applicants who were turned away), drift monitoring, recalibration of the probabilities, PR-AUC, frontend component tests, and PostgreSQL by default (set `DATABASE_URL` to use it).
 
