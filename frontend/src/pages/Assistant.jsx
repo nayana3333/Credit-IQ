@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Send } from "lucide-react";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 
 const chips = ["Why was this decided?", "How do the two models compare?", "What could lower the risk?", "Explain the main factors"];
 
@@ -42,8 +42,6 @@ export default function Assistant() {
     setMessages(next);
     setInput("");
     setLoading(true);
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
     try {
       const { data } = await api.post("/assistant/chat", {
         message: trimmed,

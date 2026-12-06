@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Bot, FilePlus2, LineChart, PlayCircle } from "lucide-react";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 import { displayValue, money, percent } from "../creditFeatures";
 import Badge from "../components/ui/Badge";
 import MetricCard from "../components/ui/MetricCard";
@@ -24,9 +24,6 @@ export default function Dashboard() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
-
     api.get("/dashboard")
       .then(({ data: dashboard }) => {
         setData(dashboard);

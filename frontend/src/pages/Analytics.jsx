@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 import CostPolicy from "./analytics/CostPolicy";
 import Fairness from "./analytics/Fairness";
 import { Calibration, Drivers, Errors, ModelComparison, RocCurves } from "./analytics/ModelTabs";
@@ -23,8 +23,6 @@ export default function Analytics() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
     Promise.allSettled([api.get("/ml/metrics"), api.get("/ml/fairness")]).then(([m, f]) => {
       if (m.status === "fulfilled") setMetrics(m.value.data);
       else setError("Could not load the model results. Please refresh in a moment.");
