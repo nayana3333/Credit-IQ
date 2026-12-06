@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
+import { startDemo, storeSession } from "../auth";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -11,13 +12,11 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const [slow, setSlow] = useState(false);
+
   const finish = (data) => {
-    localStorage.setItem("token", data.access_token);
-    localStorage.setItem("user_email", data.user.email);
-    localStorage.setItem("user", JSON.stringify(data.user));
-    setAuthToken(data.access_token);
-    window.dispatchEvent(new Event("auth-changed"));
-    window.location.href = "/";
+    storeSession(data);
+    window.location.href = "/dashboard";
   };
 
   const login = async () => {
@@ -35,12 +34,14 @@ export default function Login() {
   const tryDemo = async () => {
     try {
       setLoading(true);
+      setSlow(false);
       setMessage("");
-      const { data } = await api.post("/auth/demo");
-      finish(data);
+      await startDemo({ onSlow: () => setSlow(true) });
+      window.location.href = "/dashboard";
     } catch (e) {
       setMessage(e.response?.data?.error || "The demo could not start. Please try again in a moment.");
       setLoading(false);
+      setSlow(false);
     }
   };
 
@@ -51,7 +52,7 @@ export default function Login() {
       <main className="flex min-h-screen items-center justify-center px-6 py-10">
         <div className="w-full max-w-[410px] rounded-xl border border-[#E5E5E5] bg-white p-8 shadow-[0_8px_24px_rgba(17,17,17,0.06),0_2px_6px_rgba(17,17,17,0.04)]">
           <div className="mb-8 text-center">
-            <p className="text-[18px] font-semibold text-[#2554C7]">Credit<span className="text-[#111111]">IQ</span></p>
+            <Link to="/" className="text-[18px] font-semibold text-[#2554C7] no-underline">Credit<span className="text-[#111111]">IQ</span></Link>
             <h1 className="mt-6 text-[24px] font-semibold text-[#111111]">Sign in</h1>
             <p className="mt-2 text-[13px] text-[#737373]">Access your credit risk workspace.</p>
           </div>
@@ -61,7 +62,7 @@ export default function Login() {
             <span className="mb-2 block text-[12px] font-medium text-[#404040]">Email address</span>
             <div className="ci-auth-field">
               <span className="ci-auth-icon"><Mail className="h-4 w-4" /></span>
-              <input className={fieldClass} value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} placeholder="you@example.com" type="email" />
+              <input className={fieldClass} value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} placeholder="you@example.com" type="email" autoComplete="email" />
             </div>
           </label>
 
@@ -69,8 +70,8 @@ export default function Login() {
             <span className="mb-2 block text-[12px] font-medium text-[#404040]">Password</span>
             <div className="ci-auth-field">
               <span className="ci-auth-icon"><Lock className="h-4 w-4" /></span>
-              <input className={`${fieldClass} pr-10`} value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} placeholder="Enter your password" type={showPassword ? "text" : "password"} />
-              <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#111111]">
+              <input className={`${fieldClass} pr-10`} value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => e.key === "Enter" && login()} placeholder="Enter your password" type={showPassword ? "text" : "password"} autoComplete="current-password" />
+              <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((value) => !value)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#111111]">
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
             </div>
@@ -81,7 +82,7 @@ export default function Login() {
           </button>
 
           <button onClick={tryDemo} disabled={loading} className="ci-button-secondary w-full disabled:opacity-50">Try the demo (no sign-up)</button>
-          <p className="text-center text-[11px] leading-5 text-[#737373]">The demo opens a private sandbox with six sample applications scored by the real models. It is deleted after 24 hours.</p>
+          <p className="text-center text-[11px] leading-5 text-[#737373]" role="status">{slow ? "The free server was asleep and is waking up. This can take up to a minute." : null}{slow ? " " : ""}The demo opens a private sandbox with six sample applications scored by the real models. It is deleted after 24 hours.</p>
 
           {message && <div role="alert" className="rounded-lg border border-[#F3C6C3] bg-[#FBECEB] p-3 text-[13px] font-medium text-[#B91C1C]">{message}</div>}
 
