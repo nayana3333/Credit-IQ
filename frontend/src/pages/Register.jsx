@@ -42,7 +42,7 @@ export default function Register() {
           <div className="mb-8 text-center">
             <Link to="/" className="text-[18px] font-semibold text-[#2554C7] no-underline">Credit<span className="text-[#111111]">IQ</span></Link>
             <h1 className="mt-6 text-[24px] font-semibold text-[#111111]">Create account</h1>
-            <p className="mt-2 text-[13px] text-[#737373]">Start a clean credit risk analysis workspace.</p>
+            <p className="mt-2 text-[13px] text-[#737373]">Create an account to score applications and keep the results.</p>
           </div>
 
           <div className="space-y-5">
