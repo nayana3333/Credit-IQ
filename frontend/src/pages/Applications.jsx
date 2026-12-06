@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Eye, FileText, Plus, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 import { displayValue, money, percent } from "../creditFeatures";
 import Badge from "../components/ui/Badge";
 import EmptyState from "../components/ui/EmptyState";
@@ -19,8 +19,6 @@ export default function Applications() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
     api.get("/ml/applications")
       .then(({ data }) => setApplications(data))
       .catch(() => setError("Could not load your applications. Please refresh in a moment."))

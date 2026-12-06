@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import Papa from "papaparse";
 import { Download, Upload } from "lucide-react";
 
-import { api, setAuthToken } from "../api";
+import { api } from "../api";
 import { DEFAULT_APPLICATION, SCORING_FIELDS, percent } from "../creditFeatures";
 import { Badge } from "../components/ui/Badge";
 import { EmptyState } from "../components/ui/EmptyState";
@@ -70,8 +70,6 @@ export default function BatchPredict() {
   };
 
   const run = async () => {
-    const token = localStorage.getItem("token");
-    if (token) setAuthToken(token);
     setLoading(true);
     setResults(null);
     try {

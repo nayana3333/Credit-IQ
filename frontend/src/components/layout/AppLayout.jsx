@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
+import { getToken } from "../../session";
 import { Sidebar } from "./Sidebar";
 
 export function AppLayout({ children }) {
@@ -10,7 +11,7 @@ export function AppLayout({ children }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!localStorage.getItem("token")) navigate("/login", { replace: true });
+    if (!getToken()) navigate("/login", { replace: true });
   }, [navigate]);
 
   // The drawer is a phone and small tablet pattern: close it when the page changes or Escape is pressed.

@@ -6,6 +6,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
+import { getToken } from "./session";
 
 const Assistant = lazy(() => import("./pages/Assistant"));
 const Analytics = lazy(() => import("./pages/Analytics"));
@@ -14,7 +15,6 @@ const BatchPredict = lazy(() => import("./pages/BatchPredict"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const ApplicationDecision = lazy(() => import("./pages/ApplicationDecision"));
 const ApplicationForm = lazy(() => import("./pages/ApplicationForm"));
-const Profile = lazy(() => import("./pages/Profile"));
 const Simulation = lazy(() => import("./pages/Simulation"));
 
 const TITLES = [
@@ -29,7 +29,6 @@ const TITLES = [
   [/^\/simulation$/, "What-if simulator"],
   [/^\/assistant$/, "Advisor"],
   [/^\/batch$/, "Batch scoring"],
-  [/^\/profile$/, "Profile"],
 ];
 
 function PageTitle() {
@@ -47,7 +46,7 @@ function RouteFallback() {
 }
 
 function Protected({ children }) {
-  if (!localStorage.getItem("token")) {
+  if (!getToken()) {
     return <Navigate to="/login" replace />;
   }
 
@@ -59,7 +58,7 @@ function Protected({ children }) {
 }
 
 export default function App() {
-  const signedIn = Boolean(localStorage.getItem("token"));
+  const signedIn = Boolean(getToken());
 
   return (
     <>
@@ -76,7 +75,6 @@ export default function App() {
       <Route path="/simulation" element={<Protected><Simulation /></Protected>} />
       <Route path="/assistant" element={<Protected><Assistant /></Protected>} />
       <Route path="/batch" element={<Protected><BatchPredict /></Protected>} />
-      <Route path="/profile" element={<Protected><Profile /></Protected>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
     </>
