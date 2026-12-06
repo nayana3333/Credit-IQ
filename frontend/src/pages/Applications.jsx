@@ -60,7 +60,7 @@ export default function Applications() {
       <section className="ci-panel">
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="relative max-w-md flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A3A3A3]" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737373]" />
             <input className="ci-input pl-9" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by ID, purpose, amount, decision" />
           </div>
           <select className="ci-input w-full lg:w-48" value={filter} onChange={(event) => setFilter(event.target.value)}>
@@ -102,7 +102,7 @@ export default function Applications() {
                     <td>{displayValue("purpose", item.purpose)}</td>
                     <td>{percent(item.lr_bad_prob)} / {percent(item.rf_bad_prob)}</td>
                     <td><Badge tone={item.final_decision === "approved" ? "approved" : "rejected"}>{item.final_decision}</Badge></td>
-                    <td>{item.needs_review ? <Badge tone="pending">Review</Badge> : <span className="text-[#A3A3A3]">-</span>}</td>
+                    <td>{item.needs_review ? <Badge tone="pending">Review</Badge> : <span className="text-[#737373]">-</span>}</td>
                     <td>{item.created_at ? new Date(item.created_at).toLocaleDateString() : "-"}</td>
                     <td className="text-right"><button className="ci-button-secondary inline-flex" onClick={() => navigate(`/applications/${item.id}`)}><Eye size={14} />View</button></td>
                   </tr>
