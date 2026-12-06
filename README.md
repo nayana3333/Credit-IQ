@@ -8,6 +8,8 @@ Credit risk decisions you can explain: two models score a loan application, a co
 ![React 18](https://img.shields.io/badge/react-18-61DAFB?logo=react&logoColor=white)
 ![Docker](https://img.shields.io/badge/docker-ready-2496ED?logo=docker&logoColor=white)
 
+**Live demo:** https://creditiq-oudr.onrender.com (free instance, so the first load after a quiet spell can take up to a minute; "Try the demo" needs no sign-up)
+
 ![CreditIQ home page](docs/screenshots/landing.png)
 
 ## What it does
