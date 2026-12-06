@@ -119,9 +119,9 @@ export default function BatchPredict() {
             onClick={() => fileInputRef.current?.click()}
             style={{ border: `2px dashed ${dragOver ? "#2554C7" : "#D4D4D4"}`, borderRadius: 10, padding: "36px 20px", textAlign: "center", cursor: "pointer", background: dragOver ? "#EAF0FD" : "white", marginTop: 16, marginBottom: 16 }}
           >
-            <div style={{ display: "flex", justifyContent: "center" }}><Upload size={28} color={dragOver ? "#2554C7" : "#A3A3A3"} /></div>
+            <div style={{ display: "flex", justifyContent: "center" }}><Upload size={28} color={dragOver ? "#2554C7" : "#737373"} /></div>
             <p style={{ fontSize: 13, color: "#737373", margin: "10px 0 4px" }}>Drag a CSV here or click to browse</p>
-            <p style={{ fontSize: 11, color: "#A3A3A3", margin: 0 }}>Up to {MAX_ROWS} rows</p>
+            <p style={{ fontSize: 11, color: "#737373", margin: 0 }}>Up to {MAX_ROWS} rows</p>
             <input ref={fileInputRef} type="file" accept=".csv" style={{ display: "none" }} onChange={(event) => handleFile(event.target.files?.[0])} />
           </div>
           {file && <div style={{ background: "#EEF6EE", border: "1px solid #BFE2C2", borderRadius: 7, padding: "8px 12px", marginBottom: 14, fontSize: 12, color: "#15803D", fontWeight: 500 }}>{file.name}: {rowCount} applicants ready</div>}
@@ -173,7 +173,7 @@ export default function BatchPredict() {
                     <td style={{ padding: "8px 12px" }}><Badge status={row.rf_decision}>{row.rf_decision}</Badge></td>
                     <td style={{ fontSize: 12, fontFamily: "var(--font-mono)", padding: "8px 12px", color: "#737373" }}>{percent(row.rf_bad_probability, 1)}</td>
                     <td style={{ padding: "8px 12px" }}><Badge status={row.final_decision}>{row.final_decision}</Badge></td>
-                    <td style={{ padding: "8px 12px" }}>{row.needs_review ? <Badge status="warning">Review</Badge> : <span style={{ color: "#A3A3A3" }}>-</span>}</td>
+                    <td style={{ padding: "8px 12px" }}>{row.needs_review ? <Badge status="warning">Review</Badge> : <span style={{ color: "#737373" }}>-</span>}</td>
                     <td style={{ fontSize: 12, color: "#737373", padding: "8px 12px" }}>{row.top_factor}</td>
                   </tr>
                 ))}

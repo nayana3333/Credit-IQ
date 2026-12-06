@@ -4,7 +4,7 @@ export function MetricCard({ label, value, sub, valueColor, accent }) {
       {accent && <span style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: accent }} />}
       <p style={{ fontSize: 10, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.07em", color: "#737373", margin: "0 0 6px" }}>{label}</p>
       <p style={{ fontSize: 24, fontWeight: 600, color: valueColor || "#111111", margin: 0, lineHeight: 1 }}>{value}</p>
-      {sub && <p style={{ fontSize: 11, color: "#A3A3A3", marginTop: 5, marginBottom: 0 }}>{sub}</p>}
+      {sub && <p style={{ fontSize: 11, color: "#737373", marginTop: 5, marginBottom: 0 }}>{sub}</p>}
     </div>
   );
 }

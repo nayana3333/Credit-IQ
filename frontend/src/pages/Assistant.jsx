@@ -72,7 +72,7 @@ export default function Assistant() {
           <div key={`${message.time}-${index}`} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[78%] rounded-lg px-4 py-3 text-sm shadow-[0_1px_2px_rgba(17,17,17,0.04)] ${message.role === "user" ? "bg-[#2554C7] text-white" : "border border-[#E5E5E5] bg-white text-[#262626]"}`}>
               <p className="whitespace-pre-line">{message.content}</p>
-              {message.source && <p className="mt-2 text-[11px] text-[#A3A3A3]">{SOURCE_NOTE[message.source]}</p>}
+              {message.source && <p className="mt-2 text-[11px] text-[#737373]">{SOURCE_NOTE[message.source]}</p>}
             </div>
           </div>
         ))}
