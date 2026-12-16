@@ -191,6 +191,7 @@ export function Drivers({ metrics }) {
   const { models } = metrics;
   const top = (kind) =>
     Object.entries(models[kind].importance || {})
+      .sort((a, b) => b[1] - a[1])
       .slice(0, 10)
       .map(([feature, value]) => ({ feature: FEATURE_LABELS[feature] || feature, value }));
   return (
